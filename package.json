@@ -1,0 +1,14 @@
+{
+  "name": "stockpulse",
+  "version": "0.1.0",
+  "description": "Multi-warehouse inventory, FIFO/FEFO/WAC valuation, and split-shipment OMS allocator",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
+
