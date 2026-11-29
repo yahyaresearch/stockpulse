@@ -37,6 +37,10 @@ export class StockStorage {
     this.db.exec(sql);
   }
 
+  public getDatabase(): DatabaseSync {
+    return this.db;
+  }
+
   public close(): void {
     this.db.close();
   }
