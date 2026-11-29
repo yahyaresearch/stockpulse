@@ -3,8 +3,10 @@ FROM node:24-alpine
 WORKDIR /app
 COPY package.json tsconfig.json ./
 COPY migrations ./migrations
+COPY supabase ./supabase
 COPY src ./src
+COPY ui ./ui
 COPY tests ./tests
 
-CMD ["node", "--test", "tests/stockpulse.test.ts"]
-
+EXPOSE 4170
+CMD ["node", "--test", "tests/*.test.ts"]

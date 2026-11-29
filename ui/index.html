@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>StockPulse // Multi-Warehouse OMS &amp; Floor Ops</title>
+  <link rel="stylesheet" href="/warehouse.css" />
+</head>
+<body>
+  <div class="ops-shell">
+    <header class="ops-topbar">
+      <div class="brand-cluster">
+        <span class="brand-mark">SP</span>
+        <div>
+          <h1 class="brand-title">STOCKPULSE <span class="brand-tag">OPS v2.0</span></h1>
+          <p class="brand-sub">MULTI-WAREHOUSE INVENTORY &amp; OMS CONSOLE</p>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <label class="hub-select-wrap">
+          <span class="control-label">HUB FILTER</span>
+          <select id="global-hub-select" class="ops-input compact"></select>
+        </label>
+        <button id="btn-run-sweeper" class="ops-btn btn-amber" type="button">RUN TTL SWEEPER</button>
+        <div id="health-pill" class="health-pill"><span class="dot"></span><span id="health-text">LINKING...</span></div>
+      </div>
+    </header>
+
+    <section class="kpi-ribbon" id="kpi-ribbon">
+      <div class="kpi-card"><span class="kpi-label">AVAILABLE UNITS</span><strong class="kpi-value cyan" id="kpi-avail">--</strong></div>
+      <div class="kpi-card"><span class="kpi-label">RESERVED HOLD</span><strong class="kpi-value amber" id="kpi-reserved">--</strong></div>
+      <div class="kpi-card"><span class="kpi-label">STOCK VALUATION</span><strong class="kpi-value" id="kpi-value">--</strong></div>
+      <div class="kpi-card"><span class="kpi-label">ACTIVE TRANSFERS</span><strong class="kpi-value cyan" id="kpi-transfers">--</strong></div>
+      <div class="kpi-card"><span class="kpi-label">OPEN WAVES</span><strong class="kpi-value" id="kpi-waves">--</strong></div>
+      <div class="kpi-card"><span class="kpi-label">BACKORDERS / PRs</span><strong class="kpi-value amber" id="kpi-alerts">--</strong></div>
+    </section>
+
+    <div class="ops-workspace">
+      <nav class="ops-nav" aria-label="Operations Modules">
+        <button class="nav-tab active" data-tab="scanner" type="button"><span class="nav-code">01</span><span class="nav-label">Scanner &amp; Receive</span></button>
+        <button class="nav-tab" data-tab="oms" type="button"><span class="nav-code">02</span><span class="nav-label">OMS &amp; Backorders</span></button>
+        <button class="nav-tab" data-tab="transfers" type="button"><span class="nav-code">03</span><span class="nav-label">Hub Transfers</span></button>
+        <button class="nav-tab" data-tab="waves" type="button"><span class="nav-code">04</span><span class="nav-label">Pick Waves</span></button>
+        <button class="nav-tab" data-tab="analytics" type="button"><span class="nav-code">05</span><span class="nav-label">ABC-XYZ &amp; PRs</span></button>
+        <button class="nav-tab" data-tab="ledger" type="button"><span class="nav-code">06</span><span class="nav-label">Movement Ledger</span></button>
+      </nav>
+
+      <main class="ops-main">
+        <section id="tab-scanner" class="tab-panel active">
+          <div class="grid-2">
+            <article class="ops-panel">
+              <header class="panel-head"><h2>HANDHELD SKU SCANNER</h2><span class="badge badge-cyan">BARCODE / BIN LOOKUP</span></header>
+              <form id="scanner-lookup-form" class="inline-form">
+                <input id="scanner-query-input" class="ops-input mono" type="text" placeholder="Scan or type SKU (e.g. PHARMA-INSULIN)..." autocomplete="off" />
+                <button class="ops-btn btn-cyan" type="submit">SCAN</button>
+              </form>
+              <div id="scanner-quick-chips" class="chip-row"></div>
+              <div id="scanner-result-box" class="scanner-readout"><p class="muted">Select or scan a SKU to inspect bin coordinates, lot layers, and valuation rules.</p></div>
+            </article>
+
+            <article class="ops-panel">
+              <header class="panel-head"><h2>QUICK PO RECEIVE &amp; AUTO-RELEASE</h2><span class="badge badge-amber">COST LAYER INBOUND</span></header>
+              <form id="quick-receive-form" class="ops-form-grid">
+                <label><span>HUB</span><select name="warehouseId" id="recv-wh" class="ops-input" required></select></label>
+                <label><span>SKU</span><select name="sku" id="recv-sku" class="ops-input" required></select></label>
+                <label><span>LOT NUMBER</span><input name="lotNumber" id="recv-lot" class="ops-input mono" placeholder="LOT-2026-X1" required /></label>
+                <label><span>QUANTITY</span><input name="qty" type="number" min="1" value="20" class="ops-input mono" required /></label>
+                <label><span>UNIT COST (MINOR)</span><input name="unitCostMinor" type="number" min="0" value="1500" class="ops-input mono" required /></label>
+                <label><span>EXPIRES AT (FEFO)</span><input name="expiresAt" id="recv-expiry" class="ops-input mono" placeholder="2027-08-01T00:00:00Z" /></label>
+                <label><span>BIN CODE</span><input name="binCode" class="ops-input mono" placeholder="A02-R01-S03" /></label>
+                <label><span>PO REFERENCE</span><input name="referenceId" class="ops-input mono" value="PO-OPS-900" /></label>
+                <div class="form-actions full-span"><button class="ops-btn btn-amber" type="submit">RECEIVE LOT &amp; RELEASE BACKORDERS</button></div>
+              </form>
+            </article>
+          </div>
+
+          <div class="grid-2">
+            <article class="ops-panel">
+              <header class="panel-head"><h2>CYCLE COUNT RECONCILIATION</h2><span class="badge">AUDIT VARIANCE</span></header>
+              <form id="cycle-count-form" class="ops-form-grid">
+                <label><span>HUB</span><select name="warehouseId" id="cc-wh" class="ops-input" required></select></label>
+                <label><span>SKU</span><select name="sku" id="cc-sku" class="ops-input" required></select></label>
+                <label><span>PHYSICAL COUNT</span><input name="countedQty" type="number" min="0" value="10" class="ops-input mono" required /></label>
+                <label><span>AUDIT REF</span><input name="referenceId" class="ops-input mono" value="CC-SHIFT-A" /></label>
+                <div class="form-actions full-span"><button class="ops-btn btn-outline" type="submit">POST PHYSICAL VARIANCE</button></div>
+              </form>
+              <div id="cycle-count-output" class="inline-result"></div>
+            </article>
+
+            <article class="ops-panel">
+              <header class="panel-head"><h2>ACTIVE INVENTORY LOTS</h2><span class="badge" id="lots-count-badge">0 LOTS</span></header>
+              <div class="table-scroll">
+                <table class="ops-table">
+                  <thead><tr><th>HUB</th><th>SKU</th><th>LOT</th><th>AVAIL / RESV</th><th>UNIT COST</th><th>EXPIRY</th></tr></thead>
+                  <tbody id="lots-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="tab-oms" class="tab-panel">
+          <div class="grid-2">
+            <article class="ops-panel">
+              <header class="panel-head"><h2>SPLIT-SHIPMENT ALLOCATOR SIMULATOR</h2><span class="badge badge-cyan">HAVERSINE + FEFO/FIFO/WAC</span></header>
+              <form id="oms-allocate-form" class="ops-form-grid">
+                <label><span>ORDER ID</span><input name="orderId" id="oms-order-id" class="ops-input mono" value="ORD-LIVE-101" required /></label>
+                <label><span>DEST PRESET</span>
+                  <select id="oms-dest-preset" class="ops-input">
+                    <option value="12.9716,77.5946">Bengaluru (12.97, 77.59)</option>
+                    <option value="19.0760,72.8777">Mumbai (19.08, 72.88)</option>
+                    <option value="28.7041,77.1025">Delhi NCR (28.70, 77.10)</option>
+                    <option value="13.0827,80.2707">Chennai (13.08, 80.27)</option>
+                  </select>
+                </label>
+                <label><span>SKU</span><select name="sku" id="oms-sku" class="ops-input" required></select></label>
+                <label><span>QUANTITY</span><input name="qty" type="number" min="1" value="12" class="ops-input mono" required /></label>
+                <label><span>CUSTOMER TIER</span>
+                  <select name="customerTier" class="ops-input">
+                    <option value="VIP">VIP SLA</option><option value="PRIORITY">PRIORITY</option><option value="STANDARD" selected>STANDARD</option>
+                  </select>
+                </label>
+                <label class="checkbox-field"><input name="allowSplitWarehouse" type="checkbox" checked /><span>Allow Split-Warehouse Fulfillment</span></label>
+                <label class="checkbox-field"><input name="enqueueBackorderOnShortfall" type="checkbox" checked /><span>Auto-Queue Shortfall to Backorders</span></label>
+                <div class="form-actions full-span">
+                  <button class="ops-btn btn-amber" type="submit">ALLOCATE &amp; RESERVE</button>
+                  <button id="btn-ship-order" class="ops-btn btn-cyan" type="button">COMMIT SHIPMENT</button>
+                </div>
+              </form>
+              <div id="oms-plan-output" class="scanner-readout"><p class="muted">Run an allocation to inspect nearest-hub routing, split slices, and estimated COGS.</p></div>
+            </article>
+
+            <article class="ops-panel">
+              <header class="panel-head">
+                <h2>BACKORDER PRIORITY QUEUE</h2>
+                <div class="inline-controls">
+                  <select id="backorder-mode-select" class="ops-input compact"><option value="VIP_WEIGHTED">VIP WEIGHTED</option><option value="FIFO">STRICT FIFO</option></select>
+                  <button id="btn-release-backorders" class="ops-btn btn-cyan compact" type="button">RELEASE</button>
+                </div>
+              </header>
+              <div class="table-scroll">
+                <table class="ops-table">
+                  <thead><tr><th>ORDER</th><th>SKU</th><th>TIER</th><th>REQ / FUL</th><th>SCORE</th><th>STATUS</th></tr></thead>
+                  <tbody id="backorders-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="tab-transfers" class="tab-panel">
+          <div class="grid-2-narrow">
+            <article class="ops-panel">
+              <header class="panel-head"><h2>CREATE HUB TRANSFER</h2><span class="badge badge-amber">COST-LAYERED</span></header>
+              <form id="create-transfer-form" class="ops-form-grid">
+                <label><span>SOURCE HUB</span><select name="sourceWarehouseId" id="tx-src-wh" class="ops-input" required></select></label>
+                <label><span>DEST HUB</span><select name="destWarehouseId" id="tx-dst-wh" class="ops-input" required></select></label>
+                <label><span>SKU</span><select name="sku" id="tx-sku" class="ops-input" required></select></label>
+                <label><span>QTY</span><input name="qty" type="number" min="1" value="5" class="ops-input mono" required /></label>
+                <label><span>PRIORITY</span><select name="priority" class="ops-input"><option value="NORMAL">NORMAL</option><option value="HIGH">HIGH</option><option value="URGENT">URGENT</option></select></label>
+                <label><span>CARRIER</span><input name="carrierCode" class="ops-input mono" value="DELHIVERY-AIR" /></label>
+                <div class="form-actions full-span"><button class="ops-btn btn-amber" type="submit">CREATE DRAFT TRANSFER</button></div>
+              </form>
+            </article>
+            <article class="ops-panel">
+              <header class="panel-head"><h2>INTER-WAREHOUSE TRANSFER TRACKER</h2><span class="badge" id="transfers-count-badge">0 TRANSFERS</span></header>
+              <div id="transfers-list" class="stack-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="tab-waves" class="tab-panel">
+          <article class="ops-panel">
+            <header class="panel-head">
+              <h2>WAVE PICK-LIST PLANNER (SNAKE-PATH ROUTING)</h2>
+              <form id="generate-wave-form" class="inline-form">
+                <select id="wave-wh-select" class="ops-input compact"></select>
+                <select id="wave-strategy-select" class="ops-input compact"><option value="SNAKE_PATH">SNAKE PATH</option><option value="STANDARD">STANDARD</option></select>
+                <input id="wave-picker-input" class="ops-input compact mono" placeholder="Picker ID (e.g. PK-07)" />
+                <button class="ops-btn btn-amber compact" type="submit">GENERATE WAVE</button>
+              </form>
+            </header>
+            <div id="waves-container" class="stack-list"></div>
+          </article>
+        </section>
+
+        <section id="tab-analytics" class="tab-panel">
+          <div class="grid-2-narrow">
+            <article class="ops-panel">
+              <header class="panel-head"><h2>ABC-XYZ 9-CELL MATRIX</h2><span class="badge badge-cyan">CV + PARETO</span></header>
+              <div id="abc-matrix-grid" class="matrix-grid"></div>
+            </article>
+            <article class="ops-panel">
+              <header class="panel-head"><h2>DYNAMIC SAFETY STOCK &amp; EOQ</h2><span class="badge" id="abc-revenue-badge">--</span></header>
+              <div class="table-scroll">
+                <table class="ops-table">
+                  <thead><tr><th>SKU</th><th>CELL</th><th>SHARE</th><th>CV</th><th>SAFETY</th><th>EOQ</th></tr></thead>
+                  <tbody id="abc-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+          <article class="ops-panel">
+            <header class="panel-head">
+              <h2>AUTOMATED PURCHASE REQUISITIONS</h2>
+              <button id="btn-scan-replenishment" class="ops-btn btn-amber compact" type="button">SCAN REORDER POINTS</button>
+            </header>
+            <div class="table-scroll">
+              <table class="ops-table">
+                <thead><tr><th>PR NUMBER</th><th>HUB</th><th>SKU</th><th>AVAIL / TRANSIT / BO</th><th>ROP + SS</th><th>REC QTY (EOQ)</th><th>EST COST</th><th>SEVERITY</th><th>STATUS / ACTION</th></tr></thead>
+                <tbody id="replenishment-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section id="tab-ledger" class="tab-panel">
+          <div class="grid-2-narrow">
+            <article class="ops-panel">
+              <header class="panel-head"><h2>TTL SWEEPER AUDIT LOG</h2><span class="badge badge-amber">BACKGROUND JOBS</span></header>
+              <div id="sweeper-runs-list" class="stack-list"></div>
+            </article>
+            <article class="ops-panel">
+              <header class="panel-head">
+                <h2>IMMUTABLE STOCK MOVEMENT LEDGER</h2>
+                <select id="ledger-type-filter" class="ops-input compact">
+                  <option value="">ALL MOVEMENTS</option><option value="RECEIPT">RECEIPT</option><option value="RESERVE">RESERVE</option>
+                  <option value="SHIPMENT">SHIPMENT</option><option value="RELEASE">RELEASE</option>
+                  <option value="ADJUSTMENT_GAIN">ADJUSTMENT_GAIN</option><option value="ADJUSTMENT_LOSS">ADJUSTMENT_LOSS</option>
+                </select>
+              </header>
+              <div class="table-scroll">
+                <table class="ops-table">
+                  <thead><tr><th>SEQ</th><th>TYPE</th><th>HUB</th><th>SKU</th><th>DELTA</th><th>COST</th><th>REF</th><th>ACTOR</th></tr></thead>
+                  <tbody id="ledger-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="toast-tray" class="toast-tray" aria-live="polite"></div>
+  </div>
+  <script type="module" src="/scripts/app.js"></script>
+</body>
+</html>

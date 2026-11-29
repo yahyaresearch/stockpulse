@@ -1,14 +1,16 @@
 {
   "name": "stockpulse",
-  "version": "0.1.0",
-  "description": "Multi-warehouse inventory, FIFO/FEFO/WAC valuation, and split-shipment OMS allocator",
+  "version": "0.2.0",
+  "description": "Feature-sliced multi-warehouse inventory, FIFO/FEFO/WAC valuation, split-shipment OMS, transfers, pick waves, ABC/XYZ analytics & Electron/Web Ops console",
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
+    "start": "node src/server.ts",
     "test": "node --test tests/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "electron": "electron electron/main.cjs"
   },
   "engines": {
     "node": ">=24.0.0"
   }
 }
-
