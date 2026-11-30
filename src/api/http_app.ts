@@ -6,6 +6,7 @@ import { OrderAllocator } from '../allocator.ts';
 import { SweeperCoordinator } from '../jobs/ttl_sweeper.ts';
 import { AbcXyzAnalyzer } from '../modules/analytics/abc_xyz.ts';
 import { BackorderEngine, type BackorderPriorityMode } from '../modules/backorders/backorder_engine.ts';
+import { CrudEntityService } from '../modules/crud_entities.ts';
 import { ReplenishmentEngine } from '../modules/reorders/replenishment.ts';
 import { TransferService } from '../modules/transfers/transfer_service.ts';
 import { WavePlanner } from '../modules/waves/wave_planner.ts';
@@ -14,11 +15,13 @@ import type {
   CustomerTier, MovementType, ReorderStatus, TransferPriority, TransferStatus, ValuationMethod, WaveStrategy,
 } from '../types.ts';
 import { InventoryValuationService } from '../valuation.ts';
+import { handleCrudRoutes } from './crud_routes.ts';
 import { ExtendedRepo } from './extended_repo.ts';
 
 export interface StockPulseAppContext {
   storage: StockStorage;
   repo: ExtendedRepo;
+  crud: CrudEntityService;
   valuation: InventoryValuationService;
   allocator: OrderAllocator;
   transfers: TransferService;
@@ -32,6 +35,7 @@ export interface StockPulseAppContext {
 
 export function buildAppContext(storage: StockStorage, uiDir?: string): StockPulseAppContext {
   const repo = new ExtendedRepo(storage);
+  const crud = new CrudEntityService(storage, repo);
   const valuation = new InventoryValuationService(storage);
   const allocator = new OrderAllocator(storage);
   const transfers = new TransferService(storage, repo);
@@ -43,7 +47,7 @@ export function buildAppContext(storage: StockStorage, uiDir?: string): StockPul
     storage, repo, allocator, transferService: transfers, backorderEngine: backorders, replenishment,
   });
   return {
-    storage, repo, valuation, allocator, transfers, waves, backorders, replenishment, analytics, sweeper,
+    storage, repo, crud, valuation, allocator, transfers, waves, backorders, replenishment, analytics, sweeper,
     uiDir: uiDir ?? join(import.meta.dirname, '..', '..', 'ui'),
   };
 }
@@ -123,7 +127,7 @@ export function createHttpServer(ctx: StockPulseAppContext): Server {
     const path = url.pathname;
 
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     if (method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
 
@@ -131,6 +135,10 @@ export function createHttpServer(ctx: StockPulseAppContext): Server {
       if (!path.startsWith('/api/')) {
         if (method !== 'GET') throw new HttpError(405, 'Method not allowed');
         serveStaticUi(ctx.uiDir, path, res);
+        return;
+      }
+
+      if (await handleCrudRoutes({ method, path, url, req, res, crud: ctx.crud, sendJson, readJsonBody })) {
         return;
       }
 
