@@ -1,4 +1,5 @@
 import { StockPulseApi, escHtml, formatMinorCurrency } from './api.js';
+import { initCrudViews } from './crud_views.js';
 import { initScannerView } from './scanner_view.js';
 
 const $ = (id) => document.getElementById(id);
@@ -321,5 +322,6 @@ function wireEvents() {
 }
 
 scannerController = initScannerView({ state, onRefresh: refreshAll, notify });
+initCrudViews($('crud-root'), (msg, type) => notify(msg, type === 'error'));
 wireEvents();
 refreshAll();
