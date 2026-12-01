@@ -43,6 +43,10 @@
         <button class="nav-tab" data-tab="waves" type="button"><span class="nav-code">04</span><span class="nav-label">Pick Waves</span></button>
         <button class="nav-tab" data-tab="analytics" type="button"><span class="nav-code">05</span><span class="nav-label">ABC-XYZ &amp; PRs</span></button>
         <button class="nav-tab" data-tab="ledger" type="button"><span class="nav-code">06</span><span class="nav-label">Movement Ledger</span></button>
+        <button class="nav-tab" data-tab="crud" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          <span class="nav-code">07</span><span class="nav-label">Master Data CRUD</span>
+        </button>
       </nav>
 
       <main class="ops-main">
@@ -238,10 +242,24 @@
             </article>
           </div>
         </section>
+
+        <section id="tab-crud" class="tab-panel">
+          <article class="ops-panel">
+            <header class="panel-head">
+              <h2>
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                MASTER DATA MANAGEMENT (CREATE / READ / UPDATE / DELETE)
+              </h2>
+              <span class="badge badge-green">LIVE REST CRUD</span>
+            </header>
+            <div id="crud-root"></div>
+          </article>
+        </section>
       </main>
     </div>
     <div id="toast-tray" class="toast-tray" aria-live="polite"></div>
   </div>
+  <script type="module" src="/scripts/crud_views.js"></script>
   <script type="module" src="/scripts/app.js"></script>
 </body>
 </html>
